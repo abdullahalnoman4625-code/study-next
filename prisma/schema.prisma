@@ -1,0 +1,568 @@
+// Study Next Malaysia - Premium Education Consultancy Platform
+// Complete database schema for users, students, applications, universities,
+// documents, payments, messages, and audit logs.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ==================== CORE USER MODEL ====================
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  name          String
+  phone         String?
+  passwordHash  String
+  role          String   @default("STUDENT") // STUDENT | CONSULTANT | ADMIN
+  status        String   @default("ACTIVE") // ACTIVE | SUSPENDED | PENDING
+  avatarUrl     String?
+  twoFactorEnabled Boolean @default(false)
+  twoFactorSecret String?
+  emailVerified DateTime?
+  lastLoginAt   DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  student       Student?
+  consultant    Consultant?
+  applications  Application[]
+  documents     Document[]
+  payments      Payment[]
+  messagesSent  Message[]       @relation("MessageSender")
+  messagesRecv  Message[]       @relation("MessageReceiver")
+  notifications Notification[]
+  auditLogs     AuditLog[]
+  sessions      Session[]
+  accounts      Account[]
+}
+
+// NextAuth integration
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ==================== STUDENT PROFILE ====================
+model Student {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Personal Info
+  firstName       String
+  lastName        String
+  fatherName      String?
+  motherName      String?
+  dateOfBirth     DateTime?
+  gender          String? // MALE | FEMALE | OTHER
+  nationality     String   @default("Bangladeshi")
+  passportNumber  String?
+  passportExpiry  DateTime?
+  nidNumber       String?
+
+  // Address
+  presentAddress  String?
+  permanentAddress String?
+  city            String?
+  district        String?
+  postalCode      String?
+
+  // Academic Background
+  sscGpa          Float?
+  sscYear         Int?
+  sscBoard        String?
+  sscGroup        String?
+  hscGpa          Float?
+  hscYear         Int?
+  hscBoard        String?
+  hscGroup        String?
+  bachelorDegree  String?
+  bachelorGpa     Float?
+  bachelorInstitute String?
+  bachelorPassingYear Int?
+  mastersDegree   String?
+  mastersGpa      Float?
+  mastersInstitute String?
+  mastersPassingYear Int?
+
+  // Test Scores
+  ieltsScore      Float?
+  ieltsDate       DateTime?
+  toeflScore      Float?
+  toeflDate       DateTime?
+  greScore        Float?
+  gmatScore       Float?
+  satScore        Float?
+
+  // Financial
+  budgetRange     String? // e.g., "5-10 Lakh BDT"
+  fundingSource   String? // SELF | FAMILY | SCHOLARSHIP | LOAN
+  sponsorName     String?
+  sponsorRelation String?
+  sponsorOccupation String?
+  sponsorAnnualIncome Float?
+
+  // Preferences
+  preferredProgram String? // BACHELOR | MASTER | PHD | DIPLOMA
+  preferredField   String? // e.g., "Computer Science"
+  preferredIntake  String? // e.g., "Fall 2026"
+  preferredLocation String?
+
+  // Counselor assignment
+  consultantId    String?
+  consultant      Consultant? @relation(fields: [consultantId], references: [id])
+
+  // Status
+  stage           String   @default("NEW_LEAD")
+  // NEW_LEAD | CONSULTATION_DONE | PROFILE_ASSESSED | UNIVERSITY_SHORTLISTED
+  // APPLICATION_DRAFT | APPLICATION_SUBMITTED | OFFER_RECEIVED
+  // VISA_FILED | VISA_APPROVED | DEPARTED | REJECTED
+
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  applications    Application[]
+  documents       Document[]
+  payments        Payment[]
+  messages        Message[]
+
+  @@index([stage])
+  @@index([consultantId])
+}
+
+// ==================== CONSULTANT PROFILE ====================
+model Consultant {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  employeeId      String   @unique
+  specialization  String? // e.g., "Visa Specialist", "Admissions Expert"
+  expertise       String?  // JSON array of countries/programs
+  bio             String?
+  experienceYears Int?
+  rating          Float    @default(0)
+  totalStudents   Int      @default(0)
+  successRate     Float    @default(0)
+  isAvailable     Boolean  @default(true)
+  hireDate        DateTime @default(now())
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  students        Student[]
+  applications    Application[]
+}
+
+// ==================== UNIVERSITIES ====================
+model University {
+  id              String   @id @default(cuid())
+  name            String
+  slug            String   @unique
+  description     String
+  logoUrl         String?
+  bannerUrl       String?
+  country         String   @default("Malaysia")
+  city            String?
+  website         String?
+  established     Int?
+  type            String? // PUBLIC | PRIVATE | INTERNATIONAL
+  ranking         Int?
+  qsRanking       Int?
+
+  // Stats
+  totalStudents   Int?
+  internationalStudents Int?
+  facultyCount    Int?
+
+  // Programs offered (stored as JSON string in SQLite)
+  programsJson    String // JSON: [{name, level, duration, tuitionFee, intake, requirements}]
+
+  // Tuition & Fees
+  currency        String   @default("MYR")
+  tuitionFrom     Float?
+  tuitionTo       Float?
+  applicationFee  Float?
+
+  // Features
+  features        String?  // JSON: ["Scholarship available", "Hostel", "Work-study"]
+  scholarships    String?  // JSON
+  tagsJson        String?  // JSON
+
+  // Admissions
+  minIelts        Float?
+  minToefl        Float?
+  minGpa          Float?
+  requirements    String? // JSON
+
+  // Media
+  galleryJson     String? // JSON array of URLs
+  videoUrl        String?
+
+  // Meta
+  isFeatured      Boolean  @default(false)
+  isPublished     Boolean  @default(true)
+  viewCount       Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  applications    Application[]
+
+  @@index([country])
+  @@index([isFeatured])
+}
+
+// ==================== APPLICATIONS ====================
+model Application {
+  id              String   @id @default(cuid())
+  applicationCode String   @unique // e.g., "SNM-2026-00001"
+  studentId       String
+  student         Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  universityId    String
+  university      University @relation(fields: [universityId], references: [id])
+
+  consultantId    String?
+  consultant      Consultant? @relation(fields: [consultantId], references: [id])
+
+  // Applicant user ref
+  applicantUserId String?
+  applicantUser   User?    @relation(fields: [applicantUserId], references: [id])
+
+  // Program details
+  programName     String
+  programLevel    String? // BACHELOR | MASTER | PHD | DIPLOMA
+  intake          String? // e.g., "Fall 2026"
+  duration        String?
+
+  // Workflow status
+  status          String   @default("DRAFT")
+  // DRAFT | SUBMITTED | UNDER_REVIEW | INTERVIEW_SCHEDULED
+  // OFFER_RECEIVED | OFFER_ACCEPTED | VISA_FILED | VISA_APPROVED
+  // ENROLLED | REJECTED | WITHDRAWN
+
+  // Tracking
+  submittedAt     DateTime?
+  offerDate       DateTime?
+  offerDeadline   DateTime?
+  visaFiledDate   DateTime?
+  visaDecisionDate DateTime?
+  enrollmentDate  DateTime?
+
+  // Notes & feedback
+  adminNotes      String?
+  consultantNotes String?
+  rejectionReason String?
+
+  // Tuition & payment plan
+  tuitionFee      Float?
+  paidAmount      Float    @default(0)
+  currency        String   @default("MYR")
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  documents       Document[]
+  payments        Payment[]
+  messages        Message[]
+  timeline        ApplicationTimeline[]
+
+  @@index([status])
+  @@index([studentId])
+  @@index([universityId])
+}
+
+model ApplicationTimeline {
+  id              String   @id @default(cuid())
+  applicationId   String
+  application     Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  event           String   // status change event name
+  description     String?
+  performedById   String?
+  performedByName String?
+  metadata        String? // JSON
+  createdAt       DateTime @default(now())
+
+  @@index([applicationId])
+}
+
+// ==================== DOCUMENTS ====================
+model Document {
+  id              String   @id @default(cuid())
+  studentId       String?
+  student         Student?  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  applicationId   String?
+  application     Application? @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  uploaderId      String
+  uploader        User     @relation(fields: [uploaderId], references: [id])
+  // back-relation not needed for User.documents (already declared)
+
+  // Document info
+  type            String
+  // PASSPORT | NID | PHOTO | SSC_CERT | HSC_CERT | BACHELOR_CERT | MASTER_CERT
+  // IELTS | TOEFL | SAT | GRE | GMAT | SOP | CV | RECOMMENDATION | BANK_STATEMENT
+  // SPONSOR_LETTER | VISA | OFFER_LETTER | OTHER
+
+  title           String
+  fileName        String
+  filePath        String   // encrypted storage path
+  fileSize        Int
+  mimeType        String
+  fileHash        String   // SHA-256 for integrity
+
+  // Security
+  isEncrypted     Boolean  @default(true)
+  isVerified      Boolean  @default(false)
+  verifiedById    String?
+  verifiedAt      DateTime?
+
+  // Access
+  isPublic        Boolean  @default(false)
+  sharedWith      String?  // JSON array of user IDs
+
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([studentId])
+  @@index([applicationId])
+  @@index([type])
+}
+
+// ==================== PAYMENTS ====================
+model Payment {
+  id              String   @id @default(cuid())
+  paymentCode     String   @unique // e.g., "PAY-2026-00001"
+  studentId       String
+  student         Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  applicationId   String?
+  application     Application? @relation(fields: [applicationId], references: [id])
+
+  // Payer user ref
+  payerUserId     String?
+  payerUser       User?    @relation(fields: [payerUserId], references: [id])
+
+  // Payment details
+  type            String
+  // CONSULTANCY_FEE | APPLICATION_FEE | TUITION_DEPOSIT | VISA_FEE | SERVICE_FEE
+
+  amount          Float
+  currency        String   @default("BDT")
+  exchangeRate    Float?
+  amountInBDT     Float?
+
+  // Transaction
+  method          String? // STRIPE | FPX | BANK_TRANSFER | CASH | PAYPAL
+  transactionId   String?
+  stripePaymentIntentId String?
+  status          String   @default("PENDING")
+  // PENDING | PROCESSING | COMPLETED | FAILED | REFUNDED | CANCELLED
+
+  description     String?
+  invoiceUrl      String?
+  receiptUrl      String?
+
+  paidAt          DateTime?
+  failedAt        DateTime?
+  refundedAt      DateTime?
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([studentId])
+  @@index([status])
+}
+
+// ==================== MESSAGING ====================
+model Message {
+  id              String   @id @default(cuid())
+  senderId        String
+  sender          User     @relation("MessageSender", fields: [senderId], references: [id])
+
+  receiverId      String
+  receiver        User     @relation("MessageReceiver", fields: [receiverId], references: [id])
+
+  studentId       String?
+  student         Student? @relation(fields: [studentId], references: [id])
+
+  applicationId   String?
+  application     Application? @relation(fields: [applicationId], references: [id])
+
+  content         String
+  attachments     String? // JSON array of file URLs
+
+  isRead          Boolean  @default(false)
+  readAt          DateTime?
+
+  createdAt       DateTime @default(now())
+
+  @@index([senderId])
+  @@index([receiverId])
+  @@index([studentId])
+}
+
+model Notification {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  type            String   // APPLICATION_STATUS | PAYMENT | MESSAGE | DOCUMENT | SYSTEM
+  title           String
+  message         String
+  link            String?
+  metadata        String? // JSON
+  isRead          Boolean  @default(false)
+  readAt          DateTime?
+  createdAt       DateTime @default(now())
+
+  @@index([userId, isRead])
+}
+
+// ==================== SECURITY & AUDIT ====================
+model AuditLog {
+  id              String   @id @default(cuid())
+  userId          String?
+  user            User?    @relation(fields: [userId], references: [id])
+
+  action          String   // LOGIN | LOGOUT | CREATE | UPDATE | DELETE | EXPORT | DOWNLOAD
+  resource        String   // STUDENT | APPLICATION | PAYMENT | DOCUMENT | UNIVERSITY
+  resourceId      String?
+  ipAddress       String?
+  userAgent       String?
+  details         String? // JSON of before/after values
+  severity        String   @default("INFO") // INFO | WARNING | CRITICAL
+  createdAt       DateTime @default(now())
+
+  @@index([userId])
+  @@index([action])
+  @@index([resource])
+}
+
+model SecurityEvent {
+  id              String   @id @default(cuid())
+  type            String   // FAILED_LOGIN | RATE_LIMITED | SUSPICIOUS_ACTIVITY | 2FA_FAILED
+  ipAddress       String?
+  userAgent       String?
+  userId          String?
+  details         String?
+  blocked         Boolean  @default(false)
+  createdAt       DateTime @default(now())
+
+  @@index([type])
+  @@index([ipAddress])
+}
+
+// ==================== CMS / CONTENT ====================
+model BlogPost {
+  id              String   @id @default(cuid())
+  title           String
+  slug            String   @unique
+  excerpt         String?
+  content         String
+  coverImageUrl   String?
+  category        String?  // GUIDE | NEWS | SUCCESS_STORY | TIPS
+  tags            String?  // JSON array
+  authorId        String?
+  authorName      String?
+  status          String   @default("DRAFT") // DRAFT | PUBLISHED | ARCHIVED
+  publishedAt     DateTime?
+  viewCount       Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([status, publishedAt])
+  @@index([category])
+}
+
+model Testimonial {
+  id              String   @id @default(cuid())
+  studentName     String
+  studentPhoto    String?
+  university      String?
+  program         String?
+  country         String   @default("Malaysia")
+  rating          Int      @default(5)
+  testimonial     String
+  isFeatured      Boolean  @default(false)
+  isPublished     Boolean  @default(true)
+  order           Int      @default(0)
+  createdAt       DateTime @default(now())
+}
+
+model Service {
+  id              String   @id @default(cuid())
+  name            String
+  slug            String   @unique
+  description     String
+  icon            String?
+  features        String?  // JSON array
+  isPopular       Boolean  @default(false)
+  order           Int      @default(0)
+  isPublished     Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model SiteSettings {
+  id              String   @id @default("default")
+  siteName        String   @default("Study Next Malaysia")
+  tagline         String?
+  description     String?
+  logoUrl         String?
+  primaryPhone    String?
+  secondaryPhone  String?
+  primaryEmail    String?
+  secondaryEmail  String?
+  addressLine1    String?
+  addressLine2    String?
+  city            String?
+  state           String?
+  postalCode      String?
+  country         String   @default("Bangladesh")
+  workingHours    String?
+  facebookUrl     String?
+  instagramUrl    String?
+  linkedinUrl     String?
+  youtubeUrl      String?
+  whatsappNumber  String?
+  maintenanceMode Boolean  @default(false)
+  updatedAt       DateTime @updatedAt
+}
