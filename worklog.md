@@ -127,3 +127,39 @@ Stage Summary:
 - Verification artifacts saved to /home/z/my-project/download/verify-*.png
 - Verification scripts saved to /home/z/my-project/scripts/verify-*.sh (re-runnable)
 - Project is now fully clean: 0 TypeScript errors, 0 ESLint errors, 0 runtime warnings, 0 console errors
+
+---
+Task ID: 6
+Agent: Main (Super Z)
+Task: Fix blank preview iframe (preview showing nothing in the embedded preview pane)
+
+Work Log:
+- Analyzed uploaded screenshot (pasted_image_1781888147488.png) via VLM — confirmed preview shows a BLANK WHITE PAGE with only Z.ai logo (no actual site content rendered)
+- Root cause investigation:
+  - Homepage itself was fine — curl returned HTTP 200 with 26KB of correct HTML
+  - Dev log revealed warning: "Cross origin request detected from 127.0.0.1 to /_next/* resource. In a future major version of Next.js, you will need to explicitly configure 'allowedDevOrigins' in next.config"
+  - Inspected Next.js source at node_modules/next/dist/esm/server/lib/router-utils/block-cross-site.js — confirmed that Next.js 16 BLOCKS (HTTP 403) cross-origin requests to /_next/* JS/CSS chunks when `allowedDevOrigins` is undefined
+  - The preview iframe is loaded from a different origin (preview-<bot-id>.space-z.ai) so all JS chunks were being blocked → React couldn't bootstrap → blank page
+- Initial fix attempt with `allowedDevOrigins: ["*"]` FAILED — inspected isCsrfOriginAllowed in csrf-protection.js and found that bare "*" is explicitly rejected ("Prevent wildcards from matching entire domains")
+- Correct fix: Used specific subdomain wildcard pattern `*.space-z.ai` instead of bare "*"
+
+Changes made:
+1. next.config.ts:
+   - Added `allowedDevOrigins: ["*.space-z.ai", "*.localhost", "localhost", "127.0.0.1", "0.0.0.0"]`
+   - Added `headers()` config with Access-Control-Allow-Origin: * for both `/_next/:path*` and `/:path*` sources
+2. package.json:
+   - Updated `dev` script to bind on all interfaces: `next dev -H 0.0.0.0 -p 3000` (was previously binding only to localhost)
+
+Verification:
+- Curl with cross-origin Origin header (https://preview-xyz.space-z.ai):
+  - HTML load: HTTP 200, ACAO: *  ✓
+  - /_next/* JS chunk: HTTP 200, ACAO: *  ✓ (was HTTP 403 before fix)
+- Dev log: 0 cross-origin warnings (was warning before)
+- agent-browser screenshot of homepage confirms full render: navbar, hero, statistics card all visible
+- VLM verification of screenshot: "The page is not blank/white — it shows actual content with a clear structure"
+
+Stage Summary:
+- Preview iframe blank page issue: FIXED
+- Root cause: Next.js 16 cross-origin /_next/* resource blocking (security feature introduced for CSRF protection)
+- Files changed: next.config.ts (allowedDevOrigins + CORS headers), package.json (bind to 0.0.0.0)
+- Dev server now running on 0.0.0.0:3000 — accessible from preview gateway
