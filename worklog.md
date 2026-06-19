@@ -163,3 +163,36 @@ Stage Summary:
 - Root cause: Next.js 16 cross-origin /_next/* resource blocking (security feature introduced for CSRF protection)
 - Files changed: next.config.ts (allowedDevOrigins + CORS headers), package.json (bind to 0.0.0.0)
 - Dev server now running on 0.0.0.0:3000 — accessible from preview gateway
+
+---
+Task ID: 7
+Agent: Main (Super Z)
+Task: Fix preview showing nothing — root cause was dev server dying between bash sessions
+
+Work Log:
+- User reported "kono kichui show korceh nah" (nothing showing) after the previous CORS fix
+- Investigated: dev server was NOT running when user checked preview — it had been killed by `pkill -9 -f next` at end of previous verification scripts
+- Root cause: even with `setsid nohup ... & disown`, the next-server process was dying when its parent bash shell exited. Each bash tool call opens a fresh shell that kills child processes on exit.
+- Confirmed via `ps -ef`: after each bash call ended, the next-server process disappeared and `ss -tlnp` no longer showed port 3000 listening.
+
+Solution: Built a Python double-fork daemon wrapper (`scripts/daemon.py`) that:
+1. First fork → parent exits, child becomes orphan
+2. `os.setsid()` → creates new session, detaches from controlling terminal
+3. Second fork → prevents reacquiring a controlling terminal
+4. Redirects stdin/stdout/stderr to /dev/null and dev.log
+5. `os.execvp()` → replaces daemon process with `npx next dev`
+
+This makes the dev server reparent to PID 1 (init), so it survives across bash sessions.
+
+Verification:
+- Started server via daemon.py: `python3 /home/z/my-project/scripts/daemon.py npx next dev -H 0.0.0.0 -p 3000`
+- Confirmed process parent PID = 1 (init), not bash
+- Verified alive across 6 separate bash calls over 30 seconds: PID 10567 stayed alive, HTTP 200 every time
+- Browser screenshot confirms page renders fully (navbar, hero, statistics, all UI elements)
+- VLM verification: "The page is fully rendered with content (navbar, hero section, and additional UI elements are visible)"
+
+Stage Summary:
+- Real root cause of "blank preview" was: dev server kept dying between bash sessions, so when user opened preview, no server was listening on port 3000
+- Fix: Python double-fork daemon wrapper that properly detaches from controlling terminal
+- Server now stable at http://0.0.0.0:3000 — accessible from preview gateway
+- Browser console shows only normal HMR/DevTools logs (no errors, no warnings)
