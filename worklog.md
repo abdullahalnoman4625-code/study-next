@@ -99,3 +99,31 @@ Stage Summary:
 - Lint: PASS (no errors)
 - Browser testing: PASS (all major flows verified)
 - Status: PRODUCTION READY
+
+---
+Task ID: 5
+Agent: Main (Super Z)
+Task: Fix runtime error reported via screenshot (Received 'false' for non-boolean attribute 'error') + proactively fix any other issues
+
+Work Log:
+- Analyzed the uploaded screenshot (pasted_image_1781886400640.png) using VLM — identified React runtime error "Received 'false' for a non-boolean attribute 'error'" originating from src/components/ui/input.tsx line 7, called from AuthModal at src/components/site/auth-modal.tsx line 145/220
+- Root cause: AuthModal passed `error={!!errors.name}` (a boolean) to <Input>, but Input spread `...props` onto the native <input> DOM element, passing `error={false}` to the DOM (non-boolean attribute warning)
+- Fix #1 (main): Updated src/components/ui/input.tsx to:
+  - Add explicit `error?: boolean` prop to the InputProps type
+  - Destructure `error` out of props so it's no longer forwarded to DOM
+  - Translate it to `aria-invalid={error || undefined}` for accessibility (drives the existing red-border CSS via `aria-invalid:border-destructive`)
+- Ran `npx tsc --noEmit` and `npx eslint .` → found and fixed 2 additional issues:
+  - Fix #2: Removed `as const` from src/i18n/translations.ts that caused literal-type incompatibility between `en` and `bn` translations in src/stores/i18n-store.ts
+  - Fix #3: Excluded `examples/`, `skills/`, `scripts/` from tsconfig.json include (they were bringing in missing optional deps like socket.io causing phantom TS errors)
+- Verified via agent-browser (headless Chrome):
+  - Homepage loads HTTP 200 (26,667 bytes), no React errors in console
+  - Opening register modal + submitting empty form triggers validation cleanly — NO "non-boolean attribute" error anymore
+  - VLM-confirmed screenshots show no red error overlay, page renders normally
+- Bonus fix #4: During verification, spotted `Warning: Missing Description or aria-describedby for {DialogContent}` (×3) — Radix accessibility warning. Added `aria-describedby={undefined}` to DialogContent (src/components/ui/dialog.tsx) and AlertDialogContent (src/components/ui/alert-dialog.tsx) — official shadcn/ui recommended fix.
+- Final verification: tsc clean, eslint clean, browser console shows ONLY normal HMR/DevTools messages (no warnings, no errors)
+
+Stage Summary:
+- Fixed 4 issues total: 1 runtime error (main reported issue) + 1 TypeScript type incompatibility + 1 tsconfig hygiene + 1 accessibility warning
+- Verification artifacts saved to /home/z/my-project/download/verify-*.png
+- Verification scripts saved to /home/z/my-project/scripts/verify-*.sh (re-runnable)
+- Project is now fully clean: 0 TypeScript errors, 0 ESLint errors, 0 runtime warnings, 0 console errors

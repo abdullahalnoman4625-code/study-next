@@ -392,6 +392,6 @@ export const translations = {
       terms: "সেবার শর্তাবলী",
     },
   },
-} as const;
+};
 
 export type TranslationKey = typeof translations.en;
