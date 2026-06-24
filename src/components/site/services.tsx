@@ -93,7 +93,7 @@ export function Services() {
               transition={{ duration: 0.5, delay: i * 0.05 }}
               className="group"
             >
-              <TiltCard maxTilt={6} depth={12} className="h-full">
+              <TiltCard maxTilt={3} className="h-full">
                 <Card
                   className={`p-7 h-full hover:shadow-premium-lg transition-all duration-300 relative overflow-hidden group ${
                     service.isPopular ? "gradient-border-top border-brand/20" : ""

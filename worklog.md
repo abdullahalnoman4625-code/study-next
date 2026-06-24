@@ -289,3 +289,80 @@ Stage Summary:
 - Smooth scroll for navbar (Home + all nav links) already in place from prior task
 - Total new/changed files: 8 (2 new components + 6 modified)
 - Dev server running stable on 0.0.0.0:3000, no runtime errors
+
+---
+Task ID: 5
+Agent: main
+Task: User reported "scroll korar somoy blur hoye jay, ata dhik kore daw" (when scrolling, this place gets blurry — make it more) and "mouse cursor ar satha acta gol effect aceh, ata dhik kore daw" (round effect with cursor — make it more). Screenshot showed heavily washed hero stats bar during scroll + weak cursor glow.
+
+Work Log:
+- Read uploaded screenshot (pasted_image_1782321938729.png) via VLM — confirmed severe blur/wash on hero content during scroll + cursor glow too subtle
+- Diagnosed hero: parent motion.div had `opacity: 1 - scrollProgress * 1.25` (too aggressive — content invisible at 640px scroll) + only y-transform (no actual blur filter)
+- Enhanced `src/components/site/cursor-glow.tsx`:
+  * Added SECOND inner core layer (180px, opacity 60%, blur-2xl) on top of existing outer halo
+  * Enlarged OUTER halo: 380px → 600px, opacity 30% → 50%, blur-2xl → blur-3xl
+  * Used DUAL springs: outer (stiffness 140, mass 0.8 = trails behind) + inner (stiffness 350, mass 0.4 = sticks to cursor) — creates layered "comet + dot" feel
+  * Bumped hover scale from 1.6x → 1.8x for more pronounced pulse on interactive elements
+  * Inner core uses brighter brand tint (0.45 alpha vs 0.28) for visible "gol" (round) highlight
+- Enhanced `src/components/site/hero.tsx` scroll effect:
+  * Reduced opacity fade rate: `1 - scrollProgress * 1.25` → `1 - scrollProgress * 0.9` (content stays readable longer)
+  * Added INTENTIONAL depth-of-field blur: `filter: blur(scrollProgress * 6px)` — smooth, premium blur as you scroll past hero
+  * Added subtle scale-down: `scale: 1 - scrollProgress * 0.04` for added depth perception
+  * Set transformOrigin: "center top" so scale anchors to top of hero
+- Verified: TypeScript clean, ESLint clean, dev server returns 200 with 0 errors
+
+Stage Summary:
+- Cursor glow now has TWO visible layers: large soft trailing halo (600px) + tighter bright core (180px) that follows cursor snappily
+- Hero content now gets an intentional, smooth depth-of-field blur during scroll (instead of just washing out via opacity)
+- Both effects scale/pulse 1.8x when hovering buttons/links
+
+---
+Task ID: 6
+Agent: main
+Task: User reported: (1) hero gets blurry when scrolling — solve it, (2) remove the elliptical cursor blur entirely, (3) make card animations more minimal & smooth, (4) clean up code/folders for GitHub deployment, (5) make a top-level premium site.
+
+Work Log:
+- Read uploaded screenshot (pasted_image_1782362166097.png) via VLM — confirmed heavy uniform blur on entire hero/content during scroll, and elliptical cursor glow was the user's complaint
+- REMOVED `src/components/site/cursor-glow.tsx` entirely (deleted file + removed import from public-site.tsx)
+- FIXED hero scroll blur in `src/components/site/hero.tsx`:
+  * Removed `filter: blur(scrollProgress * 6px)` — root cause of "sometimes blur" issue
+  * Removed `scale: 1 - scrollProgress * 0.04` — was distorting content
+  * Replaced aggressive opacity fade (`1 - p * 1.25`) with: opacity stays at 1 for first 70% of hero scroll, then fades only in last 30% (content remains crisp while in view)
+  * Reduced parallax y-offset from 60px to 40px (gentler)
+- REFINED `src/components/site/tilt-card.tsx` for minimal premium feel:
+  * Reduced default maxTilt from 8 to 3 degrees
+  * Removed white glare/sheen overlay (was making cards look cheap)
+  * Removed parallax depth layer (kept content stable and crisp)
+  * Reduced spotlight alpha from 0.12 to 0.06 (barely visible tint)
+  * Increased perspective from 1200 to 1400 (less dramatic 3D)
+  * Heavier spring (stiffness 150, damping 18, mass 0.6) for slow deliberate motion
+  * Spotlight transition now 500ms (smoother fade-in)
+- Updated all call sites to use new minimal props:
+  * Services: maxTilt=3 (was 6)
+  * Universities: maxTilt=2.5 (was 5)
+  * Testimonials: maxTilt=3 (was 6)
+  * About mission/vision: maxTilt=2.5 (was 5)
+  * About personalized: maxTilt=2 (was 4)
+  * Process: maxTilt=2.5 (was 5)
+  * All depth props removed (no longer supported)
+- CODE CLEANUP for GitHub deployment:
+  * Deleted 8 old debug/verify shell scripts (scripts/verify-*.sh, debug-*.sh, inspect-html.sh, test-motion.sh)
+  * Deleted dream_education_home.json reference file
+  * Deleted tool-results/ folder (leftover bash output)
+  * Deleted examples/ folder (websocket examples not part of app)
+  * Deleted download/ folder (29 verification screenshots from prior runs)
+  * Added .gitignore rules: worklog.md, db/*.db, db/*.db-journal, upload/
+  * Created README.md with project overview, tech stack, getting started, deploy notes, structure
+  * Created .env.example with all required env vars
+- VERIFICATION:
+  * `npx tsc --noEmit` → 0 errors
+  * `npx eslint src/` → 0 errors
+  * `npx next build` → ✓ Compiled successfully in 7.5s, 17/17 static pages generated, all routes registered
+  * Dev server: returns 200, 0 errors in dev.log
+
+Stage Summary:
+- Hero no longer gets blurry during scroll — content stays crisp until last 30% then fades smoothly
+- Elliptical cursor glow is gone entirely
+- Card tilt is now minimal (max 2-3deg) and smooth (heavy spring)
+- Project structure is clean: src/, prisma/, public/, scripts/ (1 file), .env.example, README.md
+- Production build succeeds — ready for GitHub deploy

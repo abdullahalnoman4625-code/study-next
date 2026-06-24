@@ -42,8 +42,12 @@ export function Hero({ onCtaPrimary, onCtaSecondary }: HeroProps) {
 
   const blobY1 = scrollProgress * 120;
   const blobY2 = -scrollProgress * 120;
-  const contentY = scrollProgress * 60;
-  const contentOpacity = 1 - scrollProgress * 1.25;
+  // Gentle parallax: content drifts up slightly as you scroll past hero.
+  // Opacity fades only in the LAST 30% of hero scroll (keeps content crisp
+  // while in view, fades only when leaving viewport). No blur filter —
+  // blur caused the "sometimes blurry" issue the user reported.
+  const contentY = scrollProgress * 40;
+  const contentOpacity = scrollProgress < 0.7 ? 1 : 1 - (scrollProgress - 0.7) / 0.3;
 
   return (
     <section

@@ -59,7 +59,7 @@ export function Process() {
                 >
                   {/* Card side */}
                   <div className={`${isEven ? "lg:text-right" : "lg:text-left"} lg:py-8 group`}>
-                    <TiltCard maxTilt={5} depth={8}>
+                    <TiltCard maxTilt={2.5}>
                       <div className="glass rounded-2xl p-6 shadow-premium border border-brand/10 hover:shadow-premium-lg transition-shadow relative overflow-hidden">
                         <div className={`flex items-start gap-4 ${isEven ? "lg:flex-row-reverse" : ""}`}>
                           <div className="h-12 w-12 rounded-xl bg-gradient-brand flex items-center justify-center shadow-brand-glow flex-shrink-0">

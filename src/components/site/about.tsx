@@ -55,7 +55,7 @@ export function About() {
               transition={{ duration: 0.6, ease: EASE }}
               className="group"
             >
-              <TiltCard maxTilt={5} depth={10}>
+              <TiltCard maxTilt={2.5}>
                 <Card className="p-8 hover:shadow-premium-lg transition-shadow gradient-border-top overflow-hidden relative group">
                   <div className="absolute top-0 right-0 w-40 h-40 bg-brand/5 rounded-full blur-3xl group-hover:scale-150 transition-transform duration-700" />
                   <div className="relative space-y-4">
@@ -80,7 +80,7 @@ export function About() {
               transition={{ duration: 0.6, ease: EASE, delay: 0.1 }}
               className="group"
             >
-              <TiltCard maxTilt={5} depth={10}>
+              <TiltCard maxTilt={2.5}>
                 <Card className="p-8 hover:shadow-premium-lg transition-shadow gradient-border-top overflow-hidden relative group">
                   <div className="absolute top-0 right-0 w-40 h-40 bg-gold/5 rounded-full blur-3xl group-hover:scale-150 transition-transform duration-700" />
                   <div className="relative space-y-4">
@@ -105,7 +105,7 @@ export function About() {
               transition={{ duration: 0.6, ease: EASE, delay: 0.2 }}
               className="group"
             >
-              <TiltCard maxTilt={4} depth={8}>
+              <TiltCard maxTilt={2}>
                 <Card className="p-6 bg-gradient-brand text-white overflow-hidden relative">
                   <div className="absolute inset-0 pattern-grid opacity-10" />
                   <div className="relative flex items-start gap-4">

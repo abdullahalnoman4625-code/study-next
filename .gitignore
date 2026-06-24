@@ -52,3 +52,22 @@ prompt
 server.log
 # Skills directory
 /skills/
+# ============================================================
+# Project-specific excludes (added for clean GitHub deploy)
+# ============================================================
+
+# Internal agent worklog (not for public repo)
+worklog.md
+
+# Runtime database (use prisma migrate on deploy)
+db/*.db
+db/*.db-journal
+
+# User-uploaded screenshots (internal only)
+upload/
+
+# Internal daemon script (kept locally for dev only)
+# scripts/daemon.py
+
+# Caddy reverse-proxy config (deploy-specific, keep but review)
+# Caddyfile

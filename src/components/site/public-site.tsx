@@ -10,7 +10,6 @@ import { Testimonials } from "@/components/site/testimonials";
 import { Contact } from "@/components/site/contact";
 import { Footer } from "@/components/site/footer";
 import { ScrollProgress } from "@/components/site/scroll-progress";
-import { CursorGlow } from "@/components/site/cursor-glow";
 import { useAuth } from "@/stores/auth-store";
 import { useSmoothScrollTo } from "@/hooks/use-smooth-scroll";
 
@@ -34,7 +33,6 @@ export function PublicSite({ onLogin, onRegister }: PublicSiteProps) {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <CursorGlow />
       <ScrollProgress />
       <Navbar onLogin={onLogin} onRegister={onRegister} />
       <main className="flex-1">

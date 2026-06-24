@@ -62,7 +62,7 @@ export function Universities() {
                 transition={{ duration: 0.5, delay: i * 0.05 }}
                 className="group"
               >
-                <TiltCard maxTilt={5} depth={8} className="h-full">
+                <TiltCard maxTilt={2.5} className="h-full">
                   <Card className="overflow-hidden hover:shadow-premium-lg transition-all duration-300 h-full flex flex-col relative">
                     {/* Header */}
                     <div className="relative h-32 bg-gradient-brand overflow-hidden">

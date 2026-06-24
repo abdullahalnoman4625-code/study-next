@@ -10,48 +10,42 @@ import {
 } from "framer-motion";
 
 /**
- * TiltCard — premium cursor-driven 3D tilt card.
+ * TiltCard — minimal, premium cursor-driven tilt card.
  *
- * Behaviors (all driven by mouse position relative to card center):
- *  1. 3D rotation (max ±8deg on each axis) — gives the "physical" feel
- *  2. Radial spotlight that follows the cursor (brand-tinted glow)
- *  3. Soft glare / sheen overlay (subtle white radial highlight)
- *  4. Layered children lift toward the cursor (parallax depth) when `depth` > 0
- *  5. Smooth spring transitions on enter / leave (no jump)
- *  6. Respects `prefers-reduced-motion` — falls back to plain hover shadow
+ * Design principles (intentionally subtle):
+ *  1. Very small 3D rotation (max ±3deg) — barely-perceptible physical feel
+ *  2. Soft radial spotlight that follows the cursor (brand-tinted, low alpha)
+ *  3. NO glare / sheen overlay (kept getting in the way of readability)
+ *  4. NO parallax depth layer (keeps content stable and crisp)
+ *  5. Heavy spring damping for smooth, slow, deliberate motion
+ *  6. Respects prefers-reduced-motion — falls back to plain wrapper
  *
  * Usage:
  *   <TiltCard><Card className="...">...</Card></TiltCard>
  *
  * The wrapped card should have `relative overflow-hidden` for the spotlight
- * and glare layers to clip correctly.
+ * to clip correctly.
  */
 type TiltCardProps = {
   children: React.ReactNode;
   className?: string;
-  /** Max tilt in degrees on each axis. Default: 8 */
+  /** Max tilt in degrees on each axis. Default: 3 (very subtle) */
   maxTilt?: number;
-  /** Spotlight scale. Larger = bigger glow. Default: 1 */
-  spotlightScale?: number;
-  /** Spring stiffness. Higher = snappier. Default: 300 */
+  /** Spring stiffness. Higher = snappier. Default: 150 (slow, deliberate) */
   stiffness?: number;
-  /** Spring damping. Higher = less bounce. Default: 22 */
+  /** Spring damping. Higher = less bounce. Default: 18 (smooth) */
   damping?: number;
-  /** Parallax depth for children (px). 0 = no parallax. Default: 0 */
-  depth?: number;
-  /** Disable the white glare layer. Default: false */
-  disableGlare?: boolean;
+  /** Disable the spotlight. Default: false */
+  disableSpotlight?: boolean;
 };
 
 export function TiltCard({
   children,
   className,
-  maxTilt = 8,
-  spotlightScale = 1,
-  stiffness = 300,
-  damping = 22,
-  depth = 0,
-  disableGlare = false,
+  maxTilt = 3,
+  stiffness = 150,
+  damping = 18,
+  disableSpotlight = false,
 }: TiltCardProps) {
   const ref = React.useRef<HTMLDivElement>(null);
 
@@ -59,35 +53,20 @@ export function TiltCard({
   const mvX = useMotionValue(0);
   const mvY = useMotionValue(0);
 
-  // Smoothed (springs) — used for rotation + parallax
-  const sx = useSpring(mvX, { stiffness, damping, mass: 0.4 });
-  const sy = useSpring(mvY, { stiffness, damping, mass: 0.4 });
+  // Smoothed (springs) — heavy damping for slow, deliberate motion
+  const sx = useSpring(mvX, { stiffness, damping, mass: 0.6 });
+  const sy = useSpring(mvY, { stiffness, damping, mass: 0.6 });
 
-  // Rotation transforms
+  // Rotation transforms — small range for subtle feel
   const rotateY = useTransform(sx, [-0.5, 0.5], [maxTilt, -maxTilt]);
   const rotateX = useTransform(sy, [-0.5, 0.5], [-maxTilt, maxTilt]);
 
   // Spotlight position (0% to 100% — used in CSS radial-gradient)
   const spotX = useTransform(mvX, [-0.5, 0.5], ["0%", "100%"]);
   const spotY = useTransform(mvY, [-0.5, 0.5], ["0%", "100%"]);
-  const spotVisible = React.useRef(false);
 
-  // Glare opacity (fades in on hover, peaks near edges)
-  const glareOpacity = useSpring(0, { stiffness: 200, damping: 30 });
-
-  // Parallax transform for inner content
-  const parallaxX = useTransform(sx, [-0.5, 0.5], [depth, -depth]);
-  const parallaxY = useTransform(sy, [-0.5, 0.5], [depth, -depth]);
-
-  // Spotlight background — built from motion templates so it updates live
-  const spotlightBg = useMotionTemplate`radial-gradient(${
-    280 * spotlightScale
-  }px circle at ${spotX} ${spotY}, oklch(0.51 0.21 25 / 0.12), transparent 70%)`;
-
-  // Glare background — softer white sheen
-  const glareBg = useMotionTemplate`radial-gradient(${
-    240 * spotlightScale
-  }px circle at ${spotX} ${spotY}, rgba(255,255,255,0.18), transparent 60%)`;
+  // Spotlight background — soft, low-alpha brand tint
+  const spotlightBg = useMotionTemplate`radial-gradient(280px circle at ${spotX} ${spotY}, oklch(0.51 0.21 25 / 0.06), transparent 70%)`;
 
   // Check for reduced motion preference
   const prefersReducedMotion = React.useRef(false);
@@ -106,16 +85,9 @@ export function TiltCard({
     mvY.set(y);
   };
 
-  const handleEnter = () => {
-    spotVisible.current = true;
-    glareOpacity.set(disableGlare ? 0 : 1);
-  };
-
   const handleLeave = () => {
-    spotVisible.current = false;
     mvX.set(0);
     mvY.set(0);
-    glareOpacity.set(0);
   };
 
   // If user prefers reduced motion, render plain wrapper
@@ -127,43 +99,27 @@ export function TiltCard({
     <motion.div
       ref={ref}
       onMouseMove={handleMove}
-      onMouseEnter={handleEnter}
       onMouseLeave={handleLeave}
       style={{
         rotateX,
         rotateY,
         transformStyle: "preserve-3d",
-        perspective: 1200,
+        perspective: 1400,
       }}
       transition={{ type: "spring", stiffness, damping }}
       className={className}
     >
-      {/* Spotlight (brand-tinted glow following cursor) */}
-      <motion.div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 z-[1] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        style={{ background: spotlightBg }}
-      />
+      {/* Soft spotlight (brand-tinted, very low alpha) */}
+      {!disableSpotlight && (
+        <motion.div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-[1] opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+          style={{ background: spotlightBg }}
+        />
+      )}
 
-      {/* Glare (white sheen following cursor) */}
-      <motion.div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 z-[2] mix-blend-overlay"
-        style={{ background: glareBg, opacity: glareOpacity }}
-      />
-
-      {/* Parallax layer for inner content */}
-      <motion.div
-        style={{
-          x: parallaxX,
-          y: parallaxY,
-          transformStyle: "preserve-3d",
-          translateZ: depth > 0 ? 40 : 0,
-        }}
-        className="relative z-[3]"
-      >
-        {children}
-      </motion.div>
+      {/* Children stay flat — no parallax depth, keeps content crisp */}
+      <div className="relative z-[2]">{children}</div>
     </motion.div>
   );
 }

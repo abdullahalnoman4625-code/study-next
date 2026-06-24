@@ -53,7 +53,7 @@ export function Testimonials() {
               transition={{ duration: 0.5, delay: i * 0.1 }}
               className="group"
             >
-              <TiltCard maxTilt={6} depth={10} className="h-full">
+              <TiltCard maxTilt={3} className="h-full">
                 <Card className="p-7 h-full hover:shadow-premium-lg transition-all duration-300 relative overflow-hidden group">
                   <div className="absolute -top-6 -right-6 text-brand/5">
                     <Quote className="h-24 w-24" />

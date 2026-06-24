@@ -4,35 +4,39 @@ import * as React from "react";
 import { motion, useMotionValue, useSpring } from "framer-motion";
 
 /**
- * CursorGlow — a soft, premium cursor-following glow rendered at the root
- * layer (fixed, behind everything except on hover targets).
+ * CursorGlow — a premium cursor-following glow rendered at the root layer.
  *
- * Design intent:
- *  - A subtle 380px radial gradient (brand-tinted) that trails the cursor
- *    with a small spring lag (gives a "comet" feel without being distracting)
- *  - Stays at z-0 so it never blocks clicks or obscures content
- *  - Hidden on touch devices / reduced-motion users
- *  - Grows slightly when hovering interactive elements ([data-cursor="glow"])
+ * Two-layer design for a richer "round" effect:
+ *  1. OUTER halo — large 600px soft brand-tinted glow that trails the cursor
+ *     with a spring lag (gives a "comet" feel)
+ *  2. INNER core — tighter 160px brighter glow that follows more snappily,
+ *     giving a clear "round" highlight right at the cursor
  *
- * Use by mounting once near the root of the public site:
+ * Both layers scale up when hovering interactive elements (buttons, links).
+ * Hidden on touch devices and reduced-motion users.
+ *
+ * Mount once near the root of the public site:
  *   <CursorGlow />
  */
 export function CursorGlow() {
   const [enabled, setEnabled] = React.useState(false);
 
-  // Raw mouse position (top-left of viewport)
+  // Raw mouse position
   const mx = useMotionValue(-500);
   const my = useMotionValue(-500);
 
-  // Smoothed (springs) — trailing effect
-  const sx = useSpring(mx, { stiffness: 220, damping: 28, mass: 0.6 });
-  const sy = useSpring(my, { stiffness: 220, damping: 28, mass: 0.6 });
+  // OUTER halo — slower, heavier spring (trails behind)
+  const outerX = useSpring(mx, { stiffness: 140, damping: 28, mass: 0.8 });
+  const outerY = useSpring(my, { stiffness: 140, damping: 28, mass: 0.8 });
 
-  // Scale spring — pulses on hover over interactive elements
-  const scale = useSpring(1, { stiffness: 250, damping: 25 });
+  // INNER core — faster spring (sticks close to cursor)
+  const innerX = useSpring(mx, { stiffness: 350, damping: 24, mass: 0.4 });
+  const innerY = useSpring(my, { stiffness: 350, damping: 24, mass: 0.4 });
+
+  // Scale spring — pulses on hover
+  const scale = useSpring(1, { stiffness: 200, damping: 22 });
 
   React.useEffect(() => {
-    // Skip on touch / reduced-motion
     const fine = window.matchMedia("(pointer: fine)").matches;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!fine || reduced) return;
@@ -42,12 +46,11 @@ export function CursorGlow() {
       mx.set(e.clientX);
       my.set(e.clientY);
 
-      // Check if hovering something that wants the larger glow
       const target = e.target as HTMLElement | null;
       const interactive = !!target?.closest(
         'a, button, [role="button"], input, textarea, select, [data-cursor="glow"]'
       );
-      scale.set(interactive ? 1.6 : 1);
+      scale.set(interactive ? 1.8 : 1);
     };
 
     window.addEventListener("mousemove", onMove, { passive: true });
@@ -57,25 +60,48 @@ export function CursorGlow() {
   if (!enabled) return null;
 
   return (
-    <motion.div
-      aria-hidden
-      className="pointer-events-none fixed top-0 left-0 z-[1] hidden lg:block"
-      style={{
-        x: sx,
-        y: sy,
-        scale,
-        // Center the 380px glow on the cursor
-        translateX: "-50%",
-        translateY: "-50%",
-      }}
-    >
-      <div
-        className="h-[380px] w-[380px] rounded-full opacity-30 blur-2xl"
+    <>
+      {/* OUTER halo — large, soft, trailing */}
+      <motion.div
+        aria-hidden
+        className="pointer-events-none fixed top-0 left-0 z-[1] hidden lg:block"
         style={{
-          background:
-            "radial-gradient(circle, oklch(0.51 0.21 25 / 0.25) 0%, oklch(0.78 0.14 80 / 0.10) 35%, transparent 70%)",
+          x: outerX,
+          y: outerY,
+          scale,
+          translateX: "-50%",
+          translateY: "-50%",
         }}
-      />
-    </motion.div>
+      >
+        <div
+          className="h-[600px] w-[600px] rounded-full opacity-50 blur-3xl"
+          style={{
+            background:
+              "radial-gradient(circle, oklch(0.51 0.21 25 / 0.28) 0%, oklch(0.78 0.14 80 / 0.14) 35%, transparent 70%)",
+          }}
+        />
+      </motion.div>
+
+      {/* INNER core — tighter, brighter, snappier */}
+      <motion.div
+        aria-hidden
+        className="pointer-events-none fixed top-0 left-0 z-[2] hidden lg:block"
+        style={{
+          x: innerX,
+          y: innerY,
+          scale,
+          translateX: "-50%",
+          translateY: "-50%",
+        }}
+      >
+        <div
+          className="h-[180px] w-[180px] rounded-full opacity-60 blur-2xl"
+          style={{
+            background:
+              "radial-gradient(circle, oklch(0.51 0.21 25 / 0.45) 0%, oklch(0.78 0.14 80 / 0.20) 40%, transparent 75%)",
+          }}
+        />
+      </motion.div>
+    </>
   );
 }
