@@ -6,6 +6,7 @@ import { GraduationCap, Award, BookOpen, Plane, FileText, Trophy, ArrowRight, Ch
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/stores/i18n-store";
+import { TiltCard } from "@/components/site/tilt-card";
 
 const iconMap: Record<string, any> = {
   GraduationCap,
@@ -90,53 +91,56 @@ export function Services() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: i * 0.05 }}
+              className="group"
             >
-              <Card
-                className={`p-7 h-full hover:shadow-premium-lg transition-all duration-300 hover:-translate-y-1 relative overflow-hidden group ${
-                  service.isPopular ? "gradient-border-top border-brand/20" : ""
-                }`}
-              >
-                {service.isPopular && (
-                  <div className="absolute top-4 right-4 px-2.5 py-1 rounded-full bg-gradient-brand text-white text-[10px] font-bold uppercase tracking-wider">
-                    Popular
-                  </div>
-                )}
-                <div className="absolute -bottom-12 -right-12 w-32 h-32 bg-brand/5 rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity" />
-
-                <div className="relative space-y-4">
-                  <div className="h-14 w-14 rounded-2xl bg-gradient-brand flex items-center justify-center shadow-brand-glow">
-                    <service.icon className="h-7 w-7 text-white" />
-                  </div>
-
-                  <div>
-                    <h3 className="font-display text-xl font-bold text-foreground">
-                      {service.title}
-                    </h3>
-                    <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-                      {service.desc}
-                    </p>
-                  </div>
-
-                  {service.features.length > 0 && (
-                    <ul className="space-y-2 pt-2">
-                      {service.features.slice(0, 4).map((f: string, idx: number) => (
-                        <li key={idx} className="flex items-start gap-2 text-xs text-foreground/70">
-                          <Check className="h-3.5 w-3.5 text-brand mt-0.5 flex-shrink-0" />
-                          <span>{f}</span>
-                        </li>
-                      ))}
-                    </ul>
+              <TiltCard maxTilt={6} depth={12} className="h-full">
+                <Card
+                  className={`p-7 h-full hover:shadow-premium-lg transition-all duration-300 relative overflow-hidden group ${
+                    service.isPopular ? "gradient-border-top border-brand/20" : ""
+                  }`}
+                >
+                  {service.isPopular && (
+                    <div className="absolute top-4 right-4 px-2.5 py-1 rounded-full bg-gradient-brand text-white text-[10px] font-bold uppercase tracking-wider z-10">
+                      Popular
+                    </div>
                   )}
+                  <div className="absolute -bottom-12 -right-12 w-32 h-32 bg-brand/5 rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity" />
 
-                  <a
-                    href="#contact"
-                    className="inline-flex items-center gap-1 text-sm font-semibold text-brand hover:gap-2 transition-all"
-                  >
-                    {t.services.learnMore}
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </a>
-                </div>
-              </Card>
+                  <div className="relative space-y-4">
+                    <div className="h-14 w-14 rounded-2xl bg-gradient-brand flex items-center justify-center shadow-brand-glow">
+                      <service.icon className="h-7 w-7 text-white" />
+                    </div>
+
+                    <div>
+                      <h3 className="font-display text-xl font-bold text-foreground">
+                        {service.title}
+                      </h3>
+                      <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+                        {service.desc}
+                      </p>
+                    </div>
+
+                    {service.features.length > 0 && (
+                      <ul className="space-y-2 pt-2">
+                        {service.features.slice(0, 4).map((f: string, idx: number) => (
+                          <li key={idx} className="flex items-start gap-2 text-xs text-foreground/70">
+                            <Check className="h-3.5 w-3.5 text-brand mt-0.5 flex-shrink-0" />
+                            <span>{f}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    <a
+                      href="#contact"
+                      className="inline-flex items-center gap-1 text-sm font-semibold text-brand hover:gap-2 transition-all"
+                    >
+                      {t.services.learnMore}
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
+                </Card>
+              </TiltCard>
             </motion.div>
           ))}
         </div>

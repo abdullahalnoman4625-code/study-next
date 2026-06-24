@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useI18n } from "@/stores/i18n-store";
+import { TiltCard } from "@/components/site/tilt-card";
 
 export function Universities() {
   const { t } = useI18n();
@@ -59,98 +60,101 @@ export function Universities() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: i * 0.05 }}
+                className="group"
               >
-                <Card className="overflow-hidden hover:shadow-premium-lg transition-all duration-300 hover:-translate-y-1 h-full flex flex-col">
-                  {/* Header */}
-                  <div className="relative h-32 bg-gradient-brand overflow-hidden">
-                    <div className="absolute inset-0 pattern-grid opacity-20" />
-                    <div className="absolute -bottom-8 left-6 h-16 w-16 rounded-2xl bg-white shadow-premium-lg flex items-center justify-center ring-2 ring-brand/10">
-                      <Building2 className="h-8 w-8 text-brand" />
-                    </div>
-                    {uni.isFeatured && (
-                      <div className="absolute top-3 right-3">
-                        <Badge className="bg-white text-brand hover:bg-white font-semibold text-[10px] uppercase">
-                          <Star className="h-3 w-3 mr-1 fill-current" />
-                          {t.universities.featured}
-                        </Badge>
+                <TiltCard maxTilt={5} depth={8} className="h-full">
+                  <Card className="overflow-hidden hover:shadow-premium-lg transition-all duration-300 h-full flex flex-col relative">
+                    {/* Header */}
+                    <div className="relative h-32 bg-gradient-brand overflow-hidden">
+                      <div className="absolute inset-0 pattern-grid opacity-20" />
+                      <div className="absolute -bottom-8 left-6 h-16 w-16 rounded-2xl bg-white shadow-premium-lg flex items-center justify-center ring-2 ring-brand/10">
+                        <Building2 className="h-8 w-8 text-brand" />
                       </div>
-                    )}
-                    <div className="absolute bottom-3 right-3 text-white text-xs font-medium opacity-90">
-                      {uni.city || "Malaysia"}
-                    </div>
-                  </div>
-
-                  {/* Body */}
-                  <div className="p-6 pt-10 flex-1 flex flex-col">
-                    <div className="flex items-start justify-between gap-2 mb-2">
-                      <h3 className="font-display text-lg font-bold text-foreground leading-snug">
-                        {uni.name}
-                      </h3>
-                    </div>
-
-                    <div className="flex flex-wrap gap-2 mb-3">
-                      <Badge variant="outline" className="text-xs">
-                        {uni.type || "University"}
-                      </Badge>
-                      {uni.qsRanking && (
-                        <Badge variant="outline" className="text-xs">
-                          QS #{uni.qsRanking}
-                        </Badge>
+                      {uni.isFeatured && (
+                        <div className="absolute top-3 right-3 z-10">
+                          <Badge className="bg-white text-brand hover:bg-white font-semibold text-[10px] uppercase">
+                            <Star className="h-3 w-3 mr-1 fill-current" />
+                            {t.universities.featured}
+                          </Badge>
+                        </div>
                       )}
-                      {uni.established && (
+                      <div className="absolute bottom-3 right-3 text-white text-xs font-medium opacity-90 z-10">
+                        {uni.city || "Malaysia"}
+                      </div>
+                    </div>
+
+                    {/* Body */}
+                    <div className="p-6 pt-10 flex-1 flex flex-col">
+                      <div className="flex items-start justify-between gap-2 mb-2">
+                        <h3 className="font-display text-lg font-bold text-foreground leading-snug">
+                          {uni.name}
+                        </h3>
+                      </div>
+
+                      <div className="flex flex-wrap gap-2 mb-3">
                         <Badge variant="outline" className="text-xs">
-                          Est. {uni.established}
+                          {uni.type || "University"}
                         </Badge>
-                      )}
-                    </div>
+                        {uni.qsRanking && (
+                          <Badge variant="outline" className="text-xs">
+                            QS #{uni.qsRanking}
+                          </Badge>
+                        )}
+                        {uni.established && (
+                          <Badge variant="outline" className="text-xs">
+                            Est. {uni.established}
+                          </Badge>
+                        )}
+                      </div>
 
-                    <p className="text-xs text-muted-foreground leading-relaxed line-clamp-3 mb-4 flex-1">
-                      {uni.description}
-                    </p>
+                      <p className="text-xs text-muted-foreground leading-relaxed line-clamp-3 mb-4 flex-1">
+                        {uni.description}
+                      </p>
 
-                    {/* Stats */}
-                    <div className="grid grid-cols-3 gap-2 pb-4 border-b border-border">
-                      <div>
-                        <div className="text-[10px] text-muted-foreground uppercase">Students</div>
-                        <div className="text-sm font-bold text-foreground">
-                          {uni.totalStudents ? `${Math.round(uni.totalStudents / 1000)}k+` : "—"}
+                      {/* Stats */}
+                      <div className="grid grid-cols-3 gap-2 pb-4 border-b border-border">
+                        <div>
+                          <div className="text-[10px] text-muted-foreground uppercase">Students</div>
+                          <div className="text-sm font-bold text-foreground">
+                            {uni.totalStudents ? `${Math.round(uni.totalStudents / 1000)}k+` : "—"}
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-[10px] text-muted-foreground uppercase">Intl.</div>
+                          <div className="text-sm font-bold text-foreground">
+                            {uni.internationalStudents ? `${uni.internationalStudents}+` : "—"}
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-[10px] text-muted-foreground uppercase">IELTS</div>
+                          <div className="text-sm font-bold text-foreground">
+                            {uni.minIelts || "5.5+"}
+                          </div>
                         </div>
                       </div>
-                      <div>
-                        <div className="text-[10px] text-muted-foreground uppercase">Intl.</div>
-                        <div className="text-sm font-bold text-foreground">
-                          {uni.internationalStudents ? `${uni.internationalStudents}+` : "—"}
+
+                      {/* Tuition */}
+                      <div className="pt-4 flex items-center justify-between">
+                        <div>
+                          <div className="text-[10px] text-muted-foreground uppercase">{t.universities.tuitionFrom}</div>
+                          <div className="font-display text-lg font-bold text-gradient-brand">
+                            {uni.tuitionFrom ? `MYR ${uni.tuitionFrom.toLocaleString()}` : "—"}
+                            <span className="text-xs text-muted-foreground font-normal">{t.universities.perYear}</span>
+                          </div>
                         </div>
-                      </div>
-                      <div>
-                        <div className="text-[10px] text-muted-foreground uppercase">IELTS</div>
-                        <div className="text-sm font-bold text-foreground">
-                          {uni.minIelts || "5.5+"}
-                        </div>
+                        <a href="#contact">
+                          <Button
+                            size="sm"
+                            className="bg-gradient-brand hover:shadow-brand-glow text-white"
+                          >
+                            {t.universities.apply}
+                            <ArrowRight className="ml-1.5 h-3 w-3" />
+                          </Button>
+                        </a>
                       </div>
                     </div>
-
-                    {/* Tuition */}
-                    <div className="pt-4 flex items-center justify-between">
-                      <div>
-                        <div className="text-[10px] text-muted-foreground uppercase">{t.universities.tuitionFrom}</div>
-                        <div className="font-display text-lg font-bold text-gradient-brand">
-                          {uni.tuitionFrom ? `MYR ${uni.tuitionFrom.toLocaleString()}` : "—"}
-                          <span className="text-xs text-muted-foreground font-normal">{t.universities.perYear}</span>
-                        </div>
-                      </div>
-                      <a href="#contact">
-                        <Button
-                          size="sm"
-                          className="bg-gradient-brand hover:shadow-brand-glow text-white"
-                        >
-                          {t.universities.apply}
-                          <ArrowRight className="ml-1.5 h-3 w-3" />
-                        </Button>
-                      </a>
-                    </div>
-                  </div>
-                </Card>
+                  </Card>
+                </TiltCard>
               </motion.div>
             ))}
           </div>

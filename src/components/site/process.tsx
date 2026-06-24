@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { MessageCircle, ClipboardCheck, ListChecks, FileText, Send, Plane } from "lucide-react";
 import { useI18n } from "@/stores/i18n-store";
+import { TiltCard } from "@/components/site/tilt-card";
 
 const iconMap = [MessageCircle, ClipboardCheck, ListChecks, FileText, Send, Plane];
 
@@ -57,25 +58,27 @@ export function Process() {
                   }`}
                 >
                   {/* Card side */}
-                  <div className={`${isEven ? "lg:text-right" : "lg:text-left"} lg:py-8`}>
-                    <div className="glass rounded-2xl p-6 shadow-premium border border-brand/10 hover:shadow-premium-lg transition-shadow">
-                      <div className={`flex items-start gap-4 ${isEven ? "lg:flex-row-reverse" : ""}`}>
-                        <div className="h-12 w-12 rounded-xl bg-gradient-brand flex items-center justify-center shadow-brand-glow flex-shrink-0">
-                          <Icon className="h-6 w-6 text-white" />
-                        </div>
-                        <div className={isEven ? "lg:text-right" : ""}>
-                          <div className="text-[11px] font-bold text-brand uppercase tracking-wider">
-                            Step {String(i + 1).padStart(2, "0")}
+                  <div className={`${isEven ? "lg:text-right" : "lg:text-left"} lg:py-8 group`}>
+                    <TiltCard maxTilt={5} depth={8}>
+                      <div className="glass rounded-2xl p-6 shadow-premium border border-brand/10 hover:shadow-premium-lg transition-shadow relative overflow-hidden">
+                        <div className={`flex items-start gap-4 ${isEven ? "lg:flex-row-reverse" : ""}`}>
+                          <div className="h-12 w-12 rounded-xl bg-gradient-brand flex items-center justify-center shadow-brand-glow flex-shrink-0">
+                            <Icon className="h-6 w-6 text-white" />
                           </div>
-                          <h3 className="font-display text-lg font-bold text-foreground mt-1">
-                            {step.title}
-                          </h3>
-                          <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-                            {step.desc}
-                          </p>
+                          <div className={isEven ? "lg:text-right" : ""}>
+                            <div className="text-[11px] font-bold text-brand uppercase tracking-wider">
+                              Step {String(i + 1).padStart(2, "0")}
+                            </div>
+                            <h3 className="font-display text-lg font-bold text-foreground mt-1">
+                              {step.title}
+                            </h3>
+                            <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+                              {step.desc}
+                            </p>
+                          </div>
                         </div>
                       </div>
-                    </div>
+                    </TiltCard>
                   </div>
 
                   {/* Center dot for desktop */}

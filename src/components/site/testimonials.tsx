@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { Star, Quote } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { useI18n } from "@/stores/i18n-store";
+import { TiltCard } from "@/components/site/tilt-card";
 
 export function Testimonials() {
   const { t } = useI18n();
@@ -50,41 +51,44 @@ export function Testimonials() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: i * 0.1 }}
+              className="group"
             >
-              <Card className="p-7 h-full hover:shadow-premium-lg transition-all duration-300 relative overflow-hidden group">
-                <div className="absolute -top-6 -right-6 text-brand/5">
-                  <Quote className="h-24 w-24" />
-                </div>
-                <div className="relative space-y-4">
-                  {/* Stars */}
-                  <div className="flex gap-0.5">
-                    {[1, 2, 3, 4, 5].map((s) => (
-                      <Star
-                        key={s}
-                        className={`h-4 w-4 ${
-                          s <= tst.rating ? "text-gold fill-gold" : "text-muted-foreground"
-                        }`}
-                      />
-                    ))}
+              <TiltCard maxTilt={6} depth={10} className="h-full">
+                <Card className="p-7 h-full hover:shadow-premium-lg transition-all duration-300 relative overflow-hidden group">
+                  <div className="absolute -top-6 -right-6 text-brand/5">
+                    <Quote className="h-24 w-24" />
                   </div>
-
-                  {/* Quote */}
-                  <p className="text-foreground/90 text-sm leading-relaxed italic">
-                    "{tst.testimonial}"
-                  </p>
-
-                  {/* Author */}
-                  <div className="pt-4 border-t border-border">
-                    <div className="font-display font-bold text-foreground">{tst.studentName}</div>
-                    <div className="text-xs text-muted-foreground mt-0.5">
-                      {tst.program}
+                  <div className="relative space-y-4">
+                    {/* Stars */}
+                    <div className="flex gap-0.5">
+                      {[1, 2, 3, 4, 5].map((s) => (
+                        <Star
+                          key={s}
+                          className={`h-4 w-4 ${
+                            s <= tst.rating ? "text-gold fill-gold" : "text-muted-foreground"
+                          }`}
+                        />
+                      ))}
                     </div>
-                    <div className="text-xs text-brand font-semibold mt-1">
-                      {tst.university}
+
+                    {/* Quote */}
+                    <p className="text-foreground/90 text-sm leading-relaxed italic">
+                      "{tst.testimonial}"
+                    </p>
+
+                    {/* Author */}
+                    <div className="pt-4 border-t border-border">
+                      <div className="font-display font-bold text-foreground">{tst.studentName}</div>
+                      <div className="text-xs text-muted-foreground mt-0.5">
+                        {tst.program}
+                      </div>
+                      <div className="text-xs text-brand font-semibold mt-1">
+                        {tst.university}
+                      </div>
                     </div>
                   </div>
-                </div>
-              </Card>
+                </Card>
+              </TiltCard>
             </motion.div>
           ))}
         </div>

@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { Target, Eye, Heart, CheckCircle2, Sparkles } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { useI18n } from "@/stores/i18n-store";
+import { TiltCard } from "@/components/site/tilt-card";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -52,22 +53,24 @@ export function About() {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, amount: 0.3 }}
               transition={{ duration: 0.6, ease: EASE }}
-              whileHover={{ y: -4 }}
+              className="group"
             >
-              <Card className="p-8 hover:shadow-premium-lg transition-shadow gradient-border-top overflow-hidden relative group">
-                <div className="absolute top-0 right-0 w-40 h-40 bg-brand/5 rounded-full blur-3xl group-hover:scale-150 transition-transform duration-700" />
-                <div className="relative space-y-4">
-                  <div className="flex items-center gap-3">
-                    <div className="h-12 w-12 rounded-xl bg-gradient-brand flex items-center justify-center shadow-brand-glow">
-                      <Target className="h-6 w-6 text-white" />
+              <TiltCard maxTilt={5} depth={10}>
+                <Card className="p-8 hover:shadow-premium-lg transition-shadow gradient-border-top overflow-hidden relative group">
+                  <div className="absolute top-0 right-0 w-40 h-40 bg-brand/5 rounded-full blur-3xl group-hover:scale-150 transition-transform duration-700" />
+                  <div className="relative space-y-4">
+                    <div className="flex items-center gap-3">
+                      <div className="h-12 w-12 rounded-xl bg-gradient-brand flex items-center justify-center shadow-brand-glow">
+                        <Target className="h-6 w-6 text-white" />
+                      </div>
+                      <h3 className="font-display text-2xl font-bold text-foreground">{t.about.mission}</h3>
                     </div>
-                    <h3 className="font-display text-2xl font-bold text-foreground">{t.about.mission}</h3>
+                    <p className="text-muted-foreground leading-relaxed text-base">
+                      {t.about.missionText}
+                    </p>
                   </div>
-                  <p className="text-muted-foreground leading-relaxed text-base">
-                    {t.about.missionText}
-                  </p>
-                </div>
-              </Card>
+                </Card>
+              </TiltCard>
             </motion.div>
 
             <motion.div
@@ -75,22 +78,24 @@ export function About() {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, amount: 0.3 }}
               transition={{ duration: 0.6, ease: EASE, delay: 0.1 }}
-              whileHover={{ y: -4 }}
+              className="group"
             >
-              <Card className="p-8 hover:shadow-premium-lg transition-shadow gradient-border-top overflow-hidden relative group">
-                <div className="absolute top-0 right-0 w-40 h-40 bg-gold/5 rounded-full blur-3xl group-hover:scale-150 transition-transform duration-700" />
-                <div className="relative space-y-4">
-                  <div className="flex items-center gap-3">
-                    <div className="h-12 w-12 rounded-xl bg-gradient-gold flex items-center justify-center shadow-gold-glow">
-                      <Eye className="h-6 w-6 text-white" />
+              <TiltCard maxTilt={5} depth={10}>
+                <Card className="p-8 hover:shadow-premium-lg transition-shadow gradient-border-top overflow-hidden relative group">
+                  <div className="absolute top-0 right-0 w-40 h-40 bg-gold/5 rounded-full blur-3xl group-hover:scale-150 transition-transform duration-700" />
+                  <div className="relative space-y-4">
+                    <div className="flex items-center gap-3">
+                      <div className="h-12 w-12 rounded-xl bg-gradient-gold flex items-center justify-center shadow-gold-glow">
+                        <Eye className="h-6 w-6 text-white" />
+                      </div>
+                      <h3 className="font-display text-2xl font-bold text-foreground">{t.about.vision}</h3>
                     </div>
-                    <h3 className="font-display text-2xl font-bold text-foreground">{t.about.vision}</h3>
+                    <p className="text-muted-foreground leading-relaxed text-base">
+                      {t.about.visionText}
+                    </p>
                   </div>
-                  <p className="text-muted-foreground leading-relaxed text-base">
-                    {t.about.visionText}
-                  </p>
-                </div>
-              </Card>
+                </Card>
+              </TiltCard>
             </motion.div>
 
             <motion.div
@@ -98,19 +103,22 @@ export function About() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.3 }}
               transition={{ duration: 0.6, ease: EASE, delay: 0.2 }}
+              className="group"
             >
-              <Card className="p-6 bg-gradient-brand text-white overflow-hidden relative">
-                <div className="absolute inset-0 pattern-grid opacity-10" />
-                <div className="relative flex items-start gap-4">
-                  <Heart className="h-8 w-8 flex-shrink-0" />
-                  <div>
-                    <h4 className="font-display text-lg font-bold mb-1">Personalized Approach</h4>
-                    <p className="text-white/90 text-sm leading-relaxed">
-                      Every student receives dedicated one-on-one mentorship from a personally assigned counselor who has walked the same path. No templates. No shortcuts. Just genuine, expert guidance.
-                    </p>
+              <TiltCard maxTilt={4} depth={8}>
+                <Card className="p-6 bg-gradient-brand text-white overflow-hidden relative">
+                  <div className="absolute inset-0 pattern-grid opacity-10" />
+                  <div className="relative flex items-start gap-4">
+                    <Heart className="h-8 w-8 flex-shrink-0" />
+                    <div>
+                      <h4 className="font-display text-lg font-bold mb-1">Personalized Approach</h4>
+                      <p className="text-white/90 text-sm leading-relaxed">
+                        Every student receives dedicated one-on-one mentorship from a personally assigned counselor who has walked the same path. No templates. No shortcuts. Just genuine, expert guidance.
+                      </p>
+                    </div>
                   </div>
-                </div>
-              </Card>
+                </Card>
+              </TiltCard>
             </motion.div>
           </div>
         </div>

@@ -250,3 +250,42 @@ Stage Summary:
 - 3D tilt on hero card
 - All animations respect prefers-reduced-motion accessibility setting
 - Files created: 5 new components/hooks; Files modified: 5 (navbar, hero, about, public-site, globals.css)
+
+---
+Task ID: 4
+Agent: main
+Task: Add premium cursor-driven motion (3D tilt + spotlight + glare) on all info cards + global cursor glow trail. User asked for "angular-style mouse cursor motion on all information cards - top-level premium".
+
+Work Log:
+- Read uploaded reference image (pasted_image_1782321030372.png) via VLM — confirmed it's a 2x3 service card grid
+- Read current services.tsx, universities.tsx, testimonials.tsx, about.tsx, process.tsx, public-site.tsx, magnetic-button.tsx, reveal.tsx, hero.tsx, globals.css
+- Created `src/components/site/tilt-card.tsx`:
+  * 3D rotation (max ±6deg) driven by mouse position relative to card center
+  * Brand-tinted radial spotlight that follows cursor
+  * Soft white glare overlay (mix-blend-overlay)
+  * Parallax depth layer (children lift toward cursor)
+  * Spring physics (stiffness 300, damping 22)
+  * Respects prefers-reduced-motion (renders plain wrapper)
+- Created `src/components/site/cursor-glow.tsx`:
+  * Global 380px brand-tinted radial glow that trails cursor with spring lag
+  * Scales 1.6x when hovering interactive elements (a/button/input/[data-cursor="glow"])
+  * Hidden on touch devices + reduced-motion
+  * Only renders on lg+ screens (pointer: fine)
+- Applied TiltCard to:
+  * Services cards (maxTilt=6, depth=12) — the 2x3 grid from reference
+  * Universities cards (maxTilt=5, depth=8)
+  * Testimonials cards (maxTilt=6, depth=10)
+  * About mission/vision/personalized cards (maxTilt=5/4, depth=10/8)
+  * Process timeline cards (maxTilt=5, depth=8)
+- Wired CursorGlow into public-site.tsx (mounted at root, before Navbar)
+- Fixed TypeScript error in cursor-glow.tsx (removed redundant `?? false` after `!!closest()`)
+- Verified: `npx tsc --noEmit` clean, ESLint clean on all 8 changed files
+- Verified: dev server compiled all routes 200, 0 errors, 0 warnings in dev.log
+- Verified: TiltCard + CursorGlow bundles present in `.next/dev/static/chunks/`
+
+Stage Summary:
+- All info-card sections now respond to mouse cursor with premium 3D tilt + spotlight + glare
+- Global cursor glow trails the mouse across the entire site (desktop only)
+- Smooth scroll for navbar (Home + all nav links) already in place from prior task
+- Total new/changed files: 8 (2 new components + 6 modified)
+- Dev server running stable on 0.0.0.0:3000, no runtime errors
