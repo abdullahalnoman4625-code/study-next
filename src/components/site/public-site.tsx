@@ -9,7 +9,9 @@ import { Process } from "@/components/site/process";
 import { Testimonials } from "@/components/site/testimonials";
 import { Contact } from "@/components/site/contact";
 import { Footer } from "@/components/site/footer";
+import { ScrollProgress } from "@/components/site/scroll-progress";
 import { useAuth } from "@/stores/auth-store";
+import { useSmoothScrollTo } from "@/hooks/use-smooth-scroll";
 
 interface PublicSiteProps {
   onLogin: () => void;
@@ -18,11 +20,12 @@ interface PublicSiteProps {
 
 export function PublicSite({ onLogin, onRegister }: PublicSiteProps) {
   const { isAuthenticated } = useAuth();
+  const scrollTo = useSmoothScrollTo();
 
   const handleCta = () => {
     if (isAuthenticated) {
       // Already logged in - scroll to contact
-      document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+      scrollTo("contact");
     } else {
       onRegister();
     }
@@ -30,13 +33,12 @@ export function PublicSite({ onLogin, onRegister }: PublicSiteProps) {
 
   return (
     <div className="min-h-screen flex flex-col">
+      <ScrollProgress />
       <Navbar onLogin={onLogin} onRegister={onRegister} />
       <main className="flex-1">
         <Hero
           onCtaPrimary={handleCta}
-          onCtaSecondary={() =>
-            document.getElementById("universities")?.scrollIntoView({ behavior: "smooth" })
-          }
+          onCtaSecondary={() => scrollTo("universities")}
         />
         <About />
         <Services />

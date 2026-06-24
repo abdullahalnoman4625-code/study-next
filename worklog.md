@@ -196,3 +196,57 @@ Stage Summary:
 - Fix: Python double-fork daemon wrapper that properly detaches from controlling terminal
 - Server now stable at http://0.0.0.0:3000 — accessible from preview gateway
 - Browser console shows only normal HMR/DevTools logs (no errors, no warnings)
+
+---
+Task ID: 8
+Agent: Main (Super Z)
+Task: Add minimal framer-motion animations + smooth scroll on Home click + make site more professional/unique
+
+Work Log:
+- Reviewed existing animation patterns in navbar, hero, public-site
+- Created new utility components/hooks under src/components/site/ and src/hooks/:
+  1. src/hooks/use-smooth-scroll.ts — useSmoothScrollTo (smooth scroll with navbar offset, respects reduced-motion) + useActiveSection (IntersectionObserver-based active section detection)
+  2. src/components/site/reveal.tsx — Reveal, Stagger, StaggerItem (scroll-triggered fade-up with easeOutQuint curve)
+  3. src/components/site/animated-counter.tsx — AnimatedCounter (counts 0→value when scrolled into view, used for stats)
+  4. src/components/site/magnetic-button.tsx — MagneticButton (subtle magnetic pull toward cursor on hover, max 0.3 strength)
+  5. src/components/site/scroll-progress.tsx — ScrollProgress (thin gradient bar at top showing scroll progress)
+- Upgraded src/components/site/navbar.tsx:
+  - Replaced <a href="#..."> with <button onClick={() => scrollTo(id)}> using useSmoothScrollTo — now Home/About/Services/etc. all scroll smoothly with navbar offset (no more direct jump)
+  - Added useActiveSection for active link detection with animated gradient underline using layoutId="nav-underline" (shared layout animation across links)
+  - Logo now wraps in motion.div with whileHover rotate/scale
+  - Mobile menu items now stagger in with delay
+  - Esc key closes mobile menu; aria-expanded on hamburger
+- Upgraded src/components/site/hero.tsx:
+  - Replaced fixed stats with AnimatedCounter (96%, 50+, 4.9★, 500+ count up when scrolled into view)
+  - Added parallax on background blobs + content using useMotionValueEvent on scrollY (avoids the framer-motion "container non-static position" warning by not using useScroll with target ref)
+  - Wrapped CTAs in MagneticButton
+  - Added 3D tilt on the hero card (whileHover rotateY/rotateX with perspective)
+  - Sparkles icon in badge now springs in
+  - Logo, PREMIUM badge, stats, and featured unis all stagger in
+- Upgraded src/components/site/about.tsx:
+  - Added premium easeOutQuint curve to all motion transitions
+  - Mission/Vision cards now lift on hover (whileHover y: -4)
+  - Increased viewport amount threshold to 0.3 for cleaner triggers
+- Upgraded src/components/site/public-site.tsx:
+  - Added <ScrollProgress /> at top of public site
+  - CTA handlers now use useSmoothScrollTo
+- Added to src/app/globals.css:
+  - html { scroll-behavior: smooth } (native smooth scroll fallback)
+  - section[id] { scroll-margin-top: 80px } (anchors don't hide under navbar)
+  - @media (prefers-reduced-motion: reduce) → disables all animations/transitions
+
+Verification:
+- TypeScript: 0 errors
+- ESLint: 0 errors, 0 warnings
+- Browser console: 0 errors, 0 warnings (fixed the framer-motion "non-static position" warning by switching from useScroll with target ref to useScroll + useMotionValueEvent)
+- Visual screenshot confirms: scroll progress bar visible when scrolled, "About" nav link correctly highlighted when About section is in view, premium animation easing throughout
+
+Stage Summary:
+- All nav links (Home, About, Services, Universities, Process, Contact) now scroll smoothly with 80px navbar offset
+- Active section is auto-detected and the corresponding nav link gets an animated gradient underline
+- Hero stats animate from 0 to their values on first view
+- Premium scroll progress bar at top of viewport
+- Magnetic CTA buttons (subtle cursor-follow)
+- 3D tilt on hero card
+- All animations respect prefers-reduced-motion accessibility setting
+- Files created: 5 new components/hooks; Files modified: 5 (navbar, hero, about, public-site, globals.css)
