@@ -52,8 +52,25 @@ export function StudentDocuments() {
   }, []);
 
   React.useEffect(() => {
-    fetchDocs();
-  }, [fetchDocs]);
+    let ignore = false;
+    async function load() {
+      try {
+        const res = await fetch("/api/documents", {
+          headers: { Authorization: `Bearer ${getAuthToken()}` },
+        });
+        const data = await res.json();
+        if (!ignore) setDocuments(data.documents || []);
+      } catch {
+        // ignore
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    }
+    load();
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   // Group documents by type
   const grouped = documents.reduce((acc, doc) => {

@@ -1,10 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "standalone",
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   reactStrictMode: false,
   // Allow the Z.ai preview iframe (preview-<bot-id>.space-z.ai) and other
   // common dev origins to load /_next/* assets cross-origin.

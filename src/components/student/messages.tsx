@@ -9,44 +9,41 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
+const DEMO_MESSAGES = [
+  {
+    id: "1",
+    sender: "consultant",
+    name: "Sarah Khan",
+    content: "Hi! Welcome to Study Next Malaysia. I'll be your counselor for your Malaysian university applications. How can I help you today?",
+    time: "10:30 AM",
+  },
+  {
+    id: "2",
+    sender: "student",
+    name: "You",
+    content: "Hi Sarah! I'm interested in applying for a Master's in Computer Science at University of Malaya. What are the requirements?",
+    time: "10:32 AM",
+  },
+  {
+    id: "3",
+    sender: "consultant",
+    name: "Sarah Khan",
+    content: "Great choice! For UM's MCS program, you'll need: Bachelor's degree with CGPA 3.0+, IELTS 6.0+, SOP, 2 recommendation letters, and your transcripts. Let me send you the detailed checklist.",
+    time: "10:35 AM",
+  },
+  {
+    id: "4",
+    sender: "consultant",
+    name: "Sarah Khan",
+    content: "Also, the next intake is September 2026. We have plenty of time to prepare a strong application. Shall we schedule a video call this week?",
+    time: "10:36 AM",
+  },
+];
+
 export function StudentMessages() {
-  const [messages, setMessages] = React.useState<any[]>([]);
+  const [messages, setMessages] = React.useState<any[]>(DEMO_MESSAGES);
   const [input, setInput] = React.useState("");
   const scrollRef = React.useRef<HTMLDivElement>(null);
-
-  React.useEffect(() => {
-    // Demo conversation
-    setMessages([
-      {
-        id: "1",
-        sender: "consultant",
-        name: "Sarah Khan",
-        content: "Hi! Welcome to Study Next Malaysia. I'll be your counselor for your Malaysian university applications. How can I help you today?",
-        time: "10:30 AM",
-      },
-      {
-        id: "2",
-        sender: "student",
-        name: "You",
-        content: "Hi Sarah! I'm interested in applying for a Master's in Computer Science at University of Malaya. What are the requirements?",
-        time: "10:32 AM",
-      },
-      {
-        id: "3",
-        sender: "consultant",
-        name: "Sarah Khan",
-        content: "Great choice! For UM's MCS program, you'll need: Bachelor's degree with CGPA 3.0+, IELTS 6.0+, SOP, 2 recommendation letters, and your transcripts. Let me send you the detailed checklist.",
-        time: "10:35 AM",
-      },
-      {
-        id: "4",
-        sender: "consultant",
-        name: "Sarah Khan",
-        content: "Also, the next intake is September 2026. We have plenty of time to prepare a strong application. Shall we schedule a video call this week?",
-        time: "10:36 AM",
-      },
-    ]);
-  }, []);
 
   React.useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });

@@ -63,11 +63,17 @@ worklog.md
 db/*.db
 db/*.db-journal
 
-# User-uploaded screenshots (internal only)
+# User-uploaded files / screenshots (internal only)
 upload/
 
-# Internal daemon script (kept locally for dev only)
-# scripts/daemon.py
+# Download/screenshot artifacts
+download/
 
-# Caddy reverse-proxy config (deploy-specific, keep but review)
-# Caddyfile
+# Tool result temp files
+tool-results/
+
+# Scripts that are local-only
+.zscripts/dev.pid
+
+# Caddyfile is local reverse-proxy config
+Caddyfile

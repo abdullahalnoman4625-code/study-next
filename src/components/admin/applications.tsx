@@ -59,8 +59,27 @@ export function AdminApplications() {
   }, [statusFilter]);
 
   React.useEffect(() => {
-    fetchApps();
-  }, [fetchApps]);
+    let ignore = false;
+    async function load() {
+      try {
+        const params = new URLSearchParams();
+        if (statusFilter) params.set("status", statusFilter);
+        const res = await fetch(`/api/admin/applications?${params}`, {
+          headers: { Authorization: `Bearer ${getAuthToken()}` },
+        });
+        const data = await res.json();
+        if (!ignore) setApplications(data.applications || []);
+      } catch {
+        // ignore
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    }
+    load();
+    return () => {
+      ignore = true;
+    };
+  }, [statusFilter]);
 
   const updateStatus = async (appId: string, status: string, notes?: string) => {
     try {

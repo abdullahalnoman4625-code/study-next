@@ -37,11 +37,32 @@ export function StudentApplications() {
   }, []);
 
   React.useEffect(() => {
-    fetchApps();
-    fetch("/api/universities")
-      .then((r) => r.json())
-      .then((d) => setUniversities(d.universities || []));
-  }, [fetchApps]);
+    let ignore = false;
+    async function load() {
+      try {
+        const [appRes, uniRes] = await Promise.all([
+          fetch("/api/applications", {
+            headers: { Authorization: `Bearer ${getAuthToken()}` },
+          }),
+          fetch("/api/universities"),
+        ]);
+        const appData = await appRes.json();
+        const uniData = await uniRes.json();
+        if (!ignore) {
+          setApplications(appData.applications || []);
+          setUniversities(uniData.universities || []);
+        }
+      } catch {
+        // ignore
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    }
+    load();
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   const handleCreate = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();

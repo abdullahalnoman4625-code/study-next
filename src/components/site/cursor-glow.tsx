@@ -40,7 +40,7 @@ export function CursorGlow() {
     const fine = window.matchMedia("(pointer: fine)").matches;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!fine || reduced) return;
-    setEnabled(true);
+    queueMicrotask(() => setEnabled(true));
 
     const onMove = (e: MouseEvent) => {
       mx.set(e.clientX);

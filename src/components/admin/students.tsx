@@ -62,8 +62,28 @@ export function AdminStudents() {
   }, [search, stageFilter]);
 
   React.useEffect(() => {
-    fetchStudents();
-  }, [fetchStudents]);
+    let ignore = false;
+    async function load() {
+      try {
+        const params = new URLSearchParams();
+        if (search) params.set("search", search);
+        if (stageFilter) params.set("stage", stageFilter);
+        const res = await fetch(`/api/admin/students?${params}`, {
+          headers: { Authorization: `Bearer ${getAuthToken()}` },
+        });
+        const data = await res.json();
+        if (!ignore) setStudents(data.students || []);
+      } catch {
+        // ignore
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    }
+    load();
+    return () => {
+      ignore = true;
+    };
+  }, [search, stageFilter]);
 
   return (
     <div className="space-y-6">

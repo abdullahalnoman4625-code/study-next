@@ -14,11 +14,11 @@ export default function Home() {
   const { t, locale, toggleLocale } = useI18n();
   const [showAuthModal, setShowAuthModal] = React.useState(false);
   const [authMode, setAuthMode] = React.useState<"login" | "register">("login");
-  const [hasMounted, setHasMounted] = React.useState(false);
-
-  React.useEffect(() => {
-    setHasMounted(true);
-  }, []);
+  const hasMounted = React.useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
 
   // SSR-safe render before mount
   if (!hasMounted) {

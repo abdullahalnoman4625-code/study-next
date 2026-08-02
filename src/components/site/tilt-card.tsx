@@ -68,16 +68,8 @@ export function TiltCard({
   // Spotlight background — soft, low-alpha brand tint
   const spotlightBg = useMotionTemplate`radial-gradient(280px circle at ${spotX} ${spotY}, oklch(0.51 0.21 25 / 0.06), transparent 70%)`;
 
-  // Check for reduced motion preference
-  const prefersReducedMotion = React.useRef(false);
-  React.useEffect(() => {
-    prefersReducedMotion.current = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-  }, []);
-
   const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!ref.current || prefersReducedMotion.current) return;
+    if (!ref.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const rect = ref.current.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width - 0.5;
     const y = (e.clientY - rect.top) / rect.height - 0.5;
@@ -89,11 +81,6 @@ export function TiltCard({
     mvX.set(0);
     mvY.set(0);
   };
-
-  // If user prefers reduced motion, render plain wrapper
-  if (prefersReducedMotion.current) {
-    return <div className={className}>{children}</div>;
-  }
 
   return (
     <motion.div
